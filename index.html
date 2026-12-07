@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITech Tool Inventory - Borrow & Return System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="toast-container" class="toast-container hidden">
+    <span id="toast-message" class="toast-text"></span>
+  </div>
+
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" class="icon-svg stroke-current" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4" /><path d="M21.5 12H16c-.5 0-1-.5-1-1V4.5L9 9.5 21.5 12Z" /><path d="m7.3 13 4.4 4.4" /><path d="m3 21 8.02-8.02" /></svg>
+      </div>
+      <div>
+        <h1 class="header-title">ITech Tool Inventory</h1>
+        <p class="header-subtitle">Borrow & Return System</p>
+      </div>
+    </div>
+    <div id="header-user-badge" class="header-user-badge hidden">
+      <div class="user-meta">
+        <span id="user-display-name" class="user-name"></span>
+        <span id="user-display-role" class="user-role"></span>
+      </div>
+      <button id="logout-btn" class="logout-button" title="Logout">
+        <svg viewBox="0 0 24 24" class="icon-svg stroke-current" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <section id="step-auth" class="auth-card workspace-step hidden">
+      <div class="card-header text-center">
+        <span class="badge-tag blue-tag">Secure Portal</span>
+        <h2 id="auth-title" class="section-title mt-3">Sign In to Proceed</h2>
+        <p id="auth-desc" class="section-desc mt-1">Enter your valid pupil credentials or administrator code.</p>
+      </div>
+
+      <form id="auth-form" class="space-y-4">
+        <div class="form-group">
+          <label class="input-label">Student / Account ID</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" class="icon-svg" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+            </span>
+            <input type="text" id="auth-student-number" placeholder="Format: 2023-12345-MN-0 or ADMIN" required />
+          </div>
+        </div>
+
+        <div id="signup-confirm-id-group" class="form-group hidden">
+          <label class="input-label">Confirm Student Number</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" class="icon-svg" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+            </span>
+            <input type="text" id="auth-confirm-student-number" placeholder="Repeat your student number..." />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="input-label">Access Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" class="icon-svg" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3" /><path d="M11 12H8" /></svg>
+            </span>
+            <input type="password" id="auth-password" placeholder="••••••••" required />
+          </div>
+        </div>
+
+        <div id="signup-confirm-pw-group" class="form-group hidden">
+          <label class="input-label">Confirm Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" class="icon-svg" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3" /><path d="M11 12H8" /></svg>
+            </span>
+            <input type="password" id="auth-confirm-password" placeholder="••••••••" />
+          </div>
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="btn btn-blue w-full mt-6">Authenticate Access</button>
+      </form>
+
+      <div class="auth-footer text-center mt-8">
+        <button id="toggle-auth-mode-btn" class="link-btn">Don't have an account? Sign Up</button>
+        <div class="credentials-box mt-4">
+          <p class="box-tag">Developer Credentials</p>
+          <p class="mono-text">Student: <span class="highlight">2023-12345-MN-0</span> / PW: <span class="highlight">12345</span></p>
+          <p class="mono-text">Admin: <span class="highlight">ADMIN</span> / PW: <span class="highlight">admin123</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="step-profile-setup" class="profile-card workspace-step hidden">
+      <div class="card-header text-center mb-6">
+        <span class="badge-tag blue-tag">Additional Details Required</span>
+        <h2 class="section-title mt-3">Setup Your Profile</h2>
+        <p class="section-desc mt-1">Please configure your default class profile details before borrowing.</p>
+      </div>
+
+      <form id="profile-form" class="space-y-4">
+        <div class="form-group">
+          <label class="input-label">Full Borrower's Name</label>
+          <input type="text" id="profile-name" placeholder="e.g., John Doe" required />
+        </div>
+        <div class="form-group">
+          <label class="input-label">ITech Diploma Course</label>
+          <select id="profile-course" required>
+            <option value="" disabled selected>Choose your diploma...</option>
+          </select>
+        </div>
+        <div class="grid grid-3 gap-4">
+          <div class="form-group">
+            <label class="input-label">Section</label>
+            <input type="text" id="profile-section" placeholder="e.g., 1-1" required />
+          </div>
+          <div class="form-group">
+            <label class="input-label">Instructor</label>
+            <input type="text" id="profile-instructor" placeholder="Prof. Name" required />
+          </div>
+          <div class="form-group">
+            <label class="input-label">Subject</label>
+            <input type="text" id="profile-subject" placeholder="Course Code" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-blue w-full mt-6">Save & Open Dashboard</button>
+      </form>
+    </section>
+
+    <section id="step-main" class="main-workspace workspace-step hidden">
+      
+      <div id="student-workspace" class="hidden">
+        <div class="tab-header-row mb-6">
+          <button class="tab-link active" data-tab="borrow">Borrow Tools</button>
+          <button class="tab-link" data-tab="returns">Active Returns</button>
+          <button class="tab-link" data-tab="history">Personal Logs</button>
+        </div>
+
+        <div id="student-tab-borrow" class="tab-content">
+          <div class="workspace-grid">
+            
+            <div class="catalog-panel">
+              <div class="filter-header-card">
+                <div class="search-box-wrap">
+                  <input type="text" id="catalog-search" placeholder="Search equipment by barcode, item id or title..." />
+                </div>
+                <div class="filter-pills mt-3" id="category-filters-container">
+                  <button class="pill-btn active" data-cat="all">All Items</button>
+                  <button class="pill-btn" data-cat="Power tools">Power Tools</button>
+                  <button class="pill-btn" data-cat="Hand tools">Hand Tools</button>
+                  <button class="pill-btn" data-cat="Materials">Materials</button>
+                </div>
+              </div>
+
+              <div id="catalog-list" class="grid grid-2 gap-4 mt-6">
+                </div>
+            </div>
+
+            <div class="sidebar-panel">
+              <div class="cart-sticky-card">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="panel-subtitle">Borrowing List</h3>
+                  <button id="open-scanner-borrow-btn" class="btn btn-dark-sm">
+                    <svg viewBox="0 0 24 24" class="icon-svg w-4 h-4 mr-1" fill="none" stroke-width="2"><path d="M3 5v14M21 5v14M7 5v14M11 5v14M14 5v14M17 5v14"/></svg> Scan Barcode
+                  </button>
+                </div>
+
+                <div id="cart-items-container" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+                  </div>
+
+                <div id="cart-actions-box" class="cart-checkout-actions mt-6 border-t pt-4 hidden">
+                  <div class="verification-checkbox-wrap">
+                    <input type="checkbox" id="verify-counts-checkbox" />
+                    <label for="verify-counts-checkbox">I verified physical quantity counts match</label>
+                  </div>
+                  <button id="checkout-btn" class="btn btn-blue w-full mt-4">Confirm Tools Check-out</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div id="student-tab-returns" class="tab-content hidden">
+          <div class="panel-card max-w-3xl mx-auto">
+            <div class="flex justify-between items-center mb-6">
+              <div>
+                <h3 class="panel-title">Active Borrowed Equipment</h3>
+                <p class="section-desc">Scan items individually at the desk or return records below manually.</p>
+              </div>
+              <button id="open-scanner-return-btn" class="btn btn-blue-sm">
+                Scan Barcode to Return
+              </button>
+            </div>
+            <div id="active-borrows-list" class="space-y-4">
+              </div>
+          </div>
+        </div>
+
+        <div id="student-tab-history" class="tab-content hidden">
+          <div class="panel-card max-w-4xl mx-auto">
+            <h3 class="panel-title mb-4">Account Transaction Logs</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Transaction ID</th>
+                    <th>Date / Timestamp</th>
+                    <th>Equipment List</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="student-history-table-body">
+                  </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="admin-workspace" class="hidden">
+        <div class="tab-header-row mb-6">
+          <button class="tab-link active" data-admin-tab="dashboard">Dashboard</button>
+          <button class="tab-link" data-admin-tab="transactions">Transactions Master</button>
+          <button class="tab-link" data-admin-tab="inventory">Inventory Setup</button>
+          <button class="tab-link" data-admin-tab="settings">Spreadsheet Setup</button>
+        </div>
+
+        <div id="admin-tab-dashboard" class="admin-tab-content">
+          <div class="grid grid-4 gap-4 mb-8">
+            <div class="stat-card">
+              <p class="stat-label">Total Borrows</p>
+              <p id="stat-total-borrows" class="stat-value">0</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-label">Active Handouts</p>
+              <p id="stat-active-borrows" class="stat-value text-amber">0</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-label">Returned Orders</p>
+              <p id="stat-returned-borrows" class="stat-value text-emerald">0</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-label">Unique Active Users</p>
+              <p id="stat-total-users" class="stat-value">0</p>
+            </div>
+          </div>
+          
+          <div class="panel-card">
+            <h3 class="panel-title mb-4">Live Category Volume Analytics</h3>
+            <div id="analytics-category-chart" class="space-y-3">
+              </div>
+          </div>
+        </div>
+
+        <div id="admin-tab-transactions" class="admin-tab-content hidden">
+          <div class="panel-card">
+            <h3 class="panel-title mb-4">Global Borrowing Database</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>TXN ID</th>
+                    <th>Student Details</th>
+                    <th>Course & Subject</th>
+                    <th>Equipment Items</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-transactions-table-body">
+                  </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="admin-tab-inventory" class="admin-tab-content hidden">
+          <div class="workspace-grid">
+            <div class="catalog-panel">
+              <h3 class="panel-title mb-4">Current Registered Tool Stock</h3>
+              <div id="admin-inventory-list" class="space-y-3">
+                </div>
+            </div>
+            <div class="sidebar-panel">
+              <div class="panel-card">
+                <h3 id="tool-form-title" class="panel-subtitle mb-4">Add New Tool Catalog Item</h3>
+                <form id="admin-tool-form" class="space-y-4">
+                  <div class="form-group">
+                    <label class="input-label">Unique Tool ID (Sku)</label>
+                    <input type="text" id="tool-form-id" placeholder="e.g., pwr-005" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="input-label">Equipment Model Name</label>
+                    <input type="text" id="tool-form-name" placeholder="DeWalt Jigsaw 20V" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="input-label">Barcode String ID</label>
+                    <input type="text" id="tool-form-barcode" placeholder="8800112277" required />
+                  </div>
+                  <div class="grid grid-2 gap-3">
+                    <div class="form-group">
+                      <label class="input-label">Category</label>
+                      <select id="tool-form-category">
+                        <option value="Power tools">Power tools</option>
+                        <option value="Hand tools">Hand tools</option>
+                        <option value="Materials">Materials</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="input-label">Display Emoji Icon</label>
+                      <input type="text" id="tool-form-icon" value="🔧" placeholder="🔧" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="input-label">Short Description</label>
+                    <textarea id="tool-form-desc" rows="2" placeholder="Item description..."></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="input-label">Technical Specs</label>
+                    <input type="text" id="tool-form-specs" placeholder="20V Max, 3000 RPM" />
+                  </div>
+                  <div class="flex gap-2 pt-2">
+                    <button type="button" id="admin-cancel-tool-edit" class="btn btn-light w-1/3 hidden">Cancel</button>
+                    <button type="submit" id="admin-tool-submit-btn" class="btn btn-blue flex-1">Save Item Record</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="admin-tab-settings" class="admin-tab-content hidden">
+          <div class="panel-card max-w-2xl mx-auto">
+            <h3 class="panel-title mb-2">Google Sheets Webhook Sync</h3>
+            <p class="section-desc mb-6">Synchronize logs remotely over standard JSON transaction pipelines via Google Apps Scripts.</p>
+            
+            <form id="sheet-settings-form" class="space-y-4">
+              <div class="form-group">
+                <label class="input-label">Spreadsheet Identifier Code (Optional)</label>
+                <input type="text" id="sheet-settings-id" placeholder="Enter target spreadsheet id..." />
+              </div>
+              <div class="form-group">
+                <label class="input-label">Tab Worksheet Label</label>
+                <input type="text" id="sheet-settings-tabname" placeholder="Inventory" value="Inventory" />
+              </div>
+              <div class="form-group">
+                <label class="input-label">Deployment Webhook API Target URL</label>
+                <input type="url" id="sheet-settings-apiurl" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+              <button type="submit" class="btn btn-blue w-full mt-4">Save Configuration Hooks</button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="step-receipt" class="receipt-card workspace-step hidden">
+      <div class="text-center mb-6">
+        <div class="success-checkmark-badge mx-auto">✓</div>
+        <h2 class="section-title mt-4">Borrowing Receipt Created</h2>
+        <p class="section-desc">Provide this ticket configuration reference code to the laboratory manager.</p>
+      </div>
+
+      <div class="receipt-paper-invoice" id="receipt-invoice-body">
+        </div>
+
+      <button id="receipt-close-btn" class="btn btn-blue w-full mt-8">Return to Dashboard Panel</button>
+    </section>
+
+  </main>
+
+  <div id="scanner-modal" class="scanner-modal-backdrop hidden">
+    <div class="scanner-modal-content">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h4 id="scanner-modal-title" class="modal-title font-bold text-sm">Scan Equipment Barcode</h4>
+          <p class="text-[10px] text-slate-400 font-medium">Position the target label within the guide box overlay</p>
+        </div>
+        <button id="close-scanner-modal-btn" class="close-modal-btn">&times;</button>
+      </div>
+
+      <div class="scanner-viewport-frame">
+        <div id="react-scan-camera-feed"></div>
+        <div id="scanner-camera-error" class="camera-error-overlay hidden"></div>
+      </div>
+
+      <div class="manual-barcode-override-footer mt-4">
+        <div class="h-px border-divider my-3"></div>
+        <label class="override-label">Or enter barcode manually</label>
+        <div class="flex gap-2 mt-1">
+          <input type="text" id="manual-barcode-input" placeholder="Type tool barcode number..." />
+          <button id="manual-barcode-trigger-btn" class="btn btn-dark-sm shrink-0">Trigger</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer-bar">
+    <p>&copy; 2026 ITech Department Polytechnic University. All Rights Reserved.</p>
+  </footer>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="app.js"></script>
+</body>
+</html>
